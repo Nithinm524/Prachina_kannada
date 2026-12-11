@@ -551,6 +551,7 @@ export function UploadWorkspace({
           ref={fileInputRef}
           type="file"
           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+          capture="environment"
           onChange={handleInputChange}
           className="hidden"
         />
@@ -595,7 +596,7 @@ export function UploadWorkspace({
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            className={`relative rounded-2xl border-2 border-dashed p-12 sm:p-20 text-center transition-colors heritage-grid-pattern ${
+            className={`relative rounded-2xl border-2 border-dashed p-6 min-[360px]:p-8 sm:p-20 text-center transition-colors heritage-grid-pattern ${
               isDragging
                 ? 'border-[#713B36] bg-[#E8D7B8] shadow-xl'
                 : 'border-[#C49A45]/60 bg-[#EFE3CD]/75 hover:border-[#A95636]'
@@ -608,7 +609,7 @@ export function UploadWorkspace({
             >
               <ImagePlus className="w-6 h-6" />
             </motion.div>
-            <h3 className="font-display text-2xl font-bold text-[#292821]">
+            <h3 className="font-display text-xl min-[360px]:text-2xl font-bold text-[#292821]">
               {copy.workspace.dropTitle}
             </h3>
             <p className="mt-2 text-sm text-[#594638] font-medium">
@@ -619,7 +620,7 @@ export function UploadWorkspace({
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.98 }}
               onClick={() => fileInputRef.current?.click()}
-              className="heritage-shine mt-7 inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-gradient-to-r from-[#A95636] to-[#713B36] hover:from-[#944A2D] hover:to-[#5E2F2B] text-[#F8F3E8] text-sm font-bold shadow-md transition-all border border-[#C49A45]/40"
+              className="heritage-shine mt-7 inline-flex min-h-12 items-center justify-center gap-2.5 px-5 min-[360px]:px-6 py-3 rounded-xl bg-gradient-to-r from-[#A95636] to-[#713B36] hover:from-[#944A2D] hover:to-[#5E2F2B] text-[#F8F3E8] text-sm font-bold shadow-md transition-all border border-[#C49A45]/40"
             >
               <Upload className="w-4 h-4" />
               <span>{copy.workspace.browseBtn}</span>

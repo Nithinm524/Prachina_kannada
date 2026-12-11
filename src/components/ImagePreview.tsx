@@ -79,13 +79,13 @@ export function ImagePreview({
           {fileName}
         </span>
 
-        <div className="flex items-center gap-1">
+        <div className="flex w-full flex-wrap items-center justify-end gap-1 sm:w-auto">
           <button
             type="button"
             onClick={handleZoomOut}
             title={copy.workspace.zoomOut}
             aria-label={copy.workspace.zoomOut}
-            className="p-1.5 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
+            className="min-h-11 min-w-11 p-2 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
@@ -97,7 +97,7 @@ export function ImagePreview({
             onClick={handleZoomIn}
             title={copy.workspace.zoomIn}
             aria-label={copy.workspace.zoomIn}
-            className="p-1.5 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
+            className="min-h-11 min-w-11 p-2 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
@@ -109,7 +109,7 @@ export function ImagePreview({
             onClick={() => onRotateChange((rotation - 90 + 360) % 360)}
             title={copy.workspace.rotateLeft}
             aria-label={copy.workspace.rotateLeft}
-            className="p-1.5 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
+            className="min-h-11 min-w-11 p-2 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -118,7 +118,7 @@ export function ImagePreview({
             onClick={() => onRotateChange((rotation + 90) % 360)}
             title={copy.workspace.rotateRight}
             aria-label={copy.workspace.rotateRight}
-            className="p-1.5 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
+            className="min-h-11 min-w-11 p-2 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
           >
             <RotateCw className="w-4 h-4" />
           </button>
@@ -128,7 +128,7 @@ export function ImagePreview({
             onClick={() => setEnhanceContrast((c) => !c)}
             title="Enhance stone carving contrast"
             aria-label="Enhance stone carving contrast"
-            className={`p-1.5 rounded-md transition-colors ${
+            className={`min-h-11 min-w-11 p-2 rounded-md transition-colors ${
               enhanceContrast
                 ? 'bg-[#713B36] text-[#F8F3E8]'
                 : 'text-[#292821] hover:bg-[#C49A45]/20'
@@ -142,7 +142,7 @@ export function ImagePreview({
             onClick={() => setIsCropping((c) => !c)}
             title={copy.workspace.cropToggle}
             aria-label={copy.workspace.cropToggle}
-            className={`p-1.5 rounded-md transition-colors ${
+            className={`min-h-11 min-w-11 p-2 rounded-md transition-colors ${
               isCropping
                 ? 'bg-[#C49A45] text-[#292821]'
                 : 'text-[#292821] hover:bg-[#C49A45]/20'
@@ -156,7 +156,7 @@ export function ImagePreview({
             onClick={handleReset}
             title={copy.workspace.resetView}
             aria-label={copy.workspace.resetView}
-            className="p-1.5 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
+            className="min-h-11 min-w-11 p-2 rounded-md text-[#292821] hover:bg-[#C49A45]/20 transition-colors"
           >
             <Maximize2 className="w-4 h-4" />
           </button>

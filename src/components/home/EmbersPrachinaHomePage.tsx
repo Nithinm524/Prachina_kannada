@@ -174,7 +174,9 @@ export function EmbersPrachinaHomePage({
       return;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const isSmallScreen = window.innerWidth < 768;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const dpr = Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0);
@@ -188,7 +190,7 @@ export function EmbersPrachinaHomePage({
     camera.position.set(0, 0, 18);
 
     // 1,800 Floating glowing particles in deep 3D space
-    const count = window.innerWidth < 768 ? 900 : 1800;
+    const count = isSmallScreen ? 300 : 1800;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const scales = new Float32Array(count);
@@ -264,10 +266,16 @@ export function EmbersPrachinaHomePage({
 
     let rafId = 0;
     let lastTime = performance.now();
+    let lastRenderTime = lastTime;
 
     const animate = (now: number) => {
+      if (isSmallScreen && now - lastRenderTime < 1000 / 30) {
+        rafId = requestAnimationFrame(animate);
+        return;
+      }
       const dt = (now - lastTime) * 0.001;
       lastTime = now;
+      lastRenderTime = now;
       const t = now * 0.0006;
 
       // Gentle orbital floating
@@ -281,10 +289,23 @@ export function EmbersPrachinaHomePage({
       rafId = requestAnimationFrame(animate);
     };
 
-    rafId = requestAnimationFrame(animate);
+    const onMotionPreferenceChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        cancelAnimationFrame(rafId);
+      } else {
+        lastTime = performance.now();
+        lastRenderTime = lastTime;
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    motionPreference.addEventListener('change', onMotionPreferenceChange);
+    if (!motionPreference.matches) {
+      rafId = requestAnimationFrame(animate);
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
+      motionPreference.removeEventListener('change', onMotionPreferenceChange);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('resize', onResize);
       geometry.dispose();
@@ -401,7 +422,7 @@ export function EmbersPrachinaHomePage({
             letterSpacing: '-0.04em',
           }}
         >
-          <div className="flex items-baseline font-bold uppercase leading-none text-[#EDE3DA]/80 drop-shadow-[0_12px_32px_rgba(0,0,0,0.85)] text-[clamp(4.8rem,18.5vw,16rem)]">
+          <div className="flex items-baseline font-bold uppercase leading-none text-[#EDE3DA]/80 drop-shadow-[0_12px_32px_rgba(0,0,0,0.85)] text-[clamp(2.8rem,14vw,16rem)]">
             {prachinaLetters.map((letter, idx) => (
               <span
                 key={idx}

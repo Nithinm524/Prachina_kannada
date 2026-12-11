@@ -360,11 +360,11 @@ export function RecognitionResults({
               labelKn="ಮೂಲ ಕೇಳಿ"
               tone="terracotta"
             />
-            <div className="inline-flex items-center p-1 rounded-lg border border-[#C49A45]/45 bg-[#E8D7B8]">
+            <div className="flex w-full items-center p-1 rounded-lg border border-[#C49A45]/45 bg-[#E8D7B8] sm:w-auto">
               <button
                 type="button"
                 onClick={() => setOriginalViewMode('lines')}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`relative inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-xs font-bold transition-colors text-center ${
                   originalViewMode === 'lines'
                     ? 'text-[#F8F3E8]'
                     : 'text-[#594638] hover:text-[#292821]'
@@ -383,7 +383,7 @@ export function RecognitionResults({
               <button
                 type="button"
                 onClick={() => setOriginalViewMode('block')}
-                className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap ${
+                className={`relative inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-md text-xs font-bold transition-colors text-center ${
                   originalViewMode === 'block'
                     ? 'text-[#F8F3E8]'
                     : 'text-[#594638] hover:text-[#292821]'

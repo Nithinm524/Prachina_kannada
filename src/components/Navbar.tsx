@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookOpenCheck,
   ChevronDown,
@@ -43,6 +44,20 @@ export function Navbar({
     return () => document.removeEventListener('mousedown', onOutside);
   }, [studioOpen]);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
   const primaryLinks: Array<{
     id: NavSection;
     labelEn: string;
@@ -78,7 +93,7 @@ export function Navbar({
       }}
       className="fixed top-0 inset-x-0 z-40 bg-[#0c0a07]/92 border-b border-[#d4a24f]/25 text-[#f4ece2] transition-all duration-700 ease-out"
     >
-      <div className="max-w-[1536px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1536px] mx-auto px-3 min-[360px]:px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: PRACHINA KANNADA / DIGITAL EPIGRAPHIC MUSEUM */}
         <button
           type="button"
@@ -87,9 +102,9 @@ export function Navbar({
             setMobileOpen(false);
             onNavigate('home');
           }}
-          className="text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a24f] rounded-sm shrink-0 cursor-pointer"
+          className="text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a24f] rounded-sm min-w-0 cursor-pointer"
         >
-          <span className="block font-oswald text-base sm:text-lg font-bold tracking-[0.16em] uppercase text-[#f4ece2] group-hover:text-[#d4a24f] transition-colors whitespace-nowrap">
+          <span className="block font-oswald text-[13px] min-[360px]:text-base sm:text-lg font-bold tracking-[0.08em] min-[360px]:tracking-[0.16em] uppercase text-[#f4ece2] group-hover:text-[#d4a24f] transition-colors whitespace-nowrap">
             {language === 'kn' ? (
               <span className="font-kannada tracking-normal text-xl">ಪ್ರಾಚೀನ ಕನ್ನಡ</span>
             ) : (
@@ -135,7 +150,7 @@ export function Navbar({
         </nav>
 
         {/* Right Controls: Studio Dropdown, Language Switcher, Mobile Menu */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div ref={studioMenuRef} className="relative hidden md:block">
             <button
               type="button"
@@ -190,7 +205,7 @@ export function Navbar({
             data-cursor="54"
             onClick={onToggleLanguage}
             aria-label={language === 'en' ? 'Switch to Kannada' : 'Switch to English'}
-            className="px-3 py-2 rounded-sm border border-[#f4ece2]/25 hover:border-[#d4a24f] text-xs font-semibold text-[#f4ece2] hover:text-[#d4a24f] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-h-11 px-2 sm:px-3 py-2 rounded-sm border border-[#f4ece2]/25 hover:border-[#d4a24f] text-xs font-semibold text-[#f4ece2] hover:text-[#d4a24f] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {language === 'en' ? 'ಕನ್ನಡ' : 'English'}
           </button>
@@ -200,7 +215,8 @@ export function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden p-2 rounded-sm border border-[#d4a24f]/40 text-[#f4ece2] hover:border-[#d4a24f] transition-colors cursor-pointer"
+            aria-controls="mobile-navigation"
+            className="lg:hidden min-h-11 min-w-11 p-2 rounded-sm border border-[#d4a24f]/40 text-[#f4ece2] hover:border-[#d4a24f] transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
@@ -208,8 +224,8 @@ export function Navbar({
       </div>
 
       {/* Full-Screen Touch-Friendly Mobile Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-[#0c0a07]/96 border-t border-[#d4a24f]/25 px-6 py-6 overflow-y-auto z-50 flex flex-col justify-between">
+      {mobileOpen && createPortal(
+        <div id="mobile-navigation" aria-label="Mobile navigation" className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-[#0c0a07]/96 border-t border-[#d4a24f]/25 px-4 sm:px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto z-50 flex flex-col justify-between">
           <div className="space-y-6">
             <div className="space-y-1">
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#d4a24f] pb-2 border-b border-[#d4a24f]/20">
@@ -271,7 +287,8 @@ export function Navbar({
           >
             {language === 'kn' ? 'ಮುಚ್ಚಿ' : 'Close'}
           </button>
-        </div>
+        </div>,
+        document.body
       )}
     </header>
   );

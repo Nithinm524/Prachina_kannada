@@ -387,6 +387,45 @@
   box-shadow: 0 0 0 3px rgba(196, 154, 69, 0.22);
 }
 
+@media (max-width: 639px) {
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  button,
+  [role='button'],
+  select {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  .heritage-light-ray,
+  .heritage-light-ray-slow,
+  .heritage-dust-mote,
+  .animate-heritage-orbit,
+  .animate-heritage-float,
+  .animate-heritage-float-reverse,
+  .animate-heritage-gold-pulse {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
+  button,
+  [role='button'],
+  select {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
