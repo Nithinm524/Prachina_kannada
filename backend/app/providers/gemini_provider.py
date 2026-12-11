@@ -2,8 +2,6 @@ import logging
 from typing import Any, Dict, Optional
 
 from google import genai
-from google.genai import types
-
 from app.config import Settings
 from app.prompts.ancient_kannada import (
     TRANSLATION_SYSTEM_PROMPT,
@@ -14,6 +12,7 @@ from app.providers.gemini_utils import (
     extract_json_object,
     format_gemini_error,
 )
+from app.providers.gemini_interactions import build_gemini_client, create_text_interaction
 
 logger = logging.getLogger(__name__)
 
@@ -33,30 +32,20 @@ class GeminiClientProvider:
         self.settings = settings
 
     def _build_client(self) -> genai.Client:
-        if not self.settings.gemini_api_key.strip():
-            raise GeminiNotConfiguredError(
-                "GEMINI_API_KEY is not configured in backend environment variables."
-            )
-        if not self.settings.gemini_model.strip():
-            raise GeminiNotConfiguredError(
-                "GEMINI_MODEL is not configured in backend environment variables."
-            )
-        return genai.Client(
-            api_key=self.settings.gemini_api_key.strip(),
-            http_options=types.HttpOptions(timeout=60_000),
-        )
+        try:
+            return build_gemini_client(self.settings)
+        except RuntimeError as exc:
+            raise GeminiNotConfiguredError(str(exc)) from exc
 
     def _call_translation_model(self, prompt: str, model_name: str) -> str:
         client = self._build_client()
-        response = client.models.generate_content(
-            model=model_name,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=TRANSLATION_SYSTEM_PROMPT,
-                response_mime_type="application/json",
-            ),
+        return create_text_interaction(
+            client,
+            model_name=model_name,
+            input_content=prompt,
+            system_instruction=TRANSLATION_SYSTEM_PROMPT,
+            json_output=True,
         )
-        return response.text or ""
 
     def translate_ancient_kannada(
         self,

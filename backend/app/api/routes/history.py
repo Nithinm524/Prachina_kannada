@@ -201,17 +201,19 @@ def chat_with_document(
             context_text += f"Modern Kannada Translation: {tr.modern_kannada}\n"
             context_text += f"English Summary: {tr.english_translation}\n"
 
-    from google import genai
-    from google.genai import types
+    from app.providers.gemini_interactions import (
+        build_gemini_client,
+        create_text_interaction,
+    )
 
     if not settings.gemini_api_key.strip():
         raise HTTPException(status_code=503, detail="Gemini API key not configured.")
 
-    client = genai.Client(
-        api_key=settings.gemini_api_key.strip(),
-        http_options=types.HttpOptions(timeout=60_000),
-    )
-    model = settings.gemini_model.strip() or "gemini-2.5-flash"
+    model = settings.gemini_model.strip()
+    try:
+        client = build_gemini_client(settings)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     prompt = f"""You are an expert Kannada epigraphist and historical linguist. A researcher is asking a question about the following historical inscription document.
 
@@ -224,14 +226,13 @@ RESEARCHER QUESTION:
 Provide a clear, scholarly, and helpful response in professional epigraphic detail answering the researcher's question accurately based on the document context.
 """
     try:
-        res = client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction="You are a senior epigraphist specializing in Old Kannada (Halegannada) inscriptions."
-            ),
+        answer = create_text_interaction(
+            client,
+            model_name=model,
+            input_content=prompt,
+            system_instruction="You are a senior epigraphist specializing in Old Kannada (Halegannada) inscriptions.",
         )
-        answer = res.text or "No response generated."
+        answer = answer or "No response generated."
         return {"answer": answer, "model": model}
     except Exception as exc:
         raise HTTPException(

@@ -3,8 +3,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from google import genai
-from google.genai import types
-
 from app.config import Settings
 from app.prompts.ancient_kannada import (
     IMAGE_RECOGNITION_PROMPT,
@@ -15,6 +13,11 @@ from app.providers.gemini_utils import (
     execute_with_retries,
     extract_json_object,
     format_gemini_error,
+)
+from app.providers.gemini_interactions import (
+    build_gemini_client,
+    create_text_interaction,
+    image_interaction_input,
 )
 
 logger = logging.getLogger(__name__)
@@ -33,14 +36,7 @@ class GeminiVisionOcrProvider(BaseOcrProvider):
         return bool(self.settings.gemini_api_key.strip() and self.settings.gemini_model.strip())
 
     def _build_client(self) -> genai.Client:
-        if not self.settings.gemini_api_key.strip():
-            raise RuntimeError("GEMINI_API_KEY is not configured in backend environment variables.")
-        if not self.settings.gemini_model.strip():
-            raise RuntimeError("GEMINI_MODEL is not configured in backend environment variables.")
-        return genai.Client(
-            api_key=self.settings.gemini_api_key.strip(),
-            http_options=types.HttpOptions(timeout=60_000),
-        )
+        return build_gemini_client(self.settings)
 
     def _call_vision_model(
         self,
@@ -50,16 +46,13 @@ class GeminiVisionOcrProvider(BaseOcrProvider):
         model_name: str,
     ) -> str:
         client = self._build_client()
-        image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
-        response = client.models.generate_content(
-            model=model_name,
-            contents=[image_part, prompt],
-            config=types.GenerateContentConfig(
-                system_instruction=IMAGE_RECOGNITION_SYSTEM_PROMPT,
-                response_mime_type="application/json",
-            ),
+        return create_text_interaction(
+            client,
+            model_name=model_name,
+            input_content=image_interaction_input(image_bytes, mime_type, prompt),
+            system_instruction=IMAGE_RECOGNITION_SYSTEM_PROMPT,
+            json_output=True,
         )
-        return response.text or ""
 
     @staticmethod
     def _line_entries(raw_lines: Any) -> List[Dict[str, Any]]:

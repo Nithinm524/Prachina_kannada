@@ -365,7 +365,7 @@ def test_gemini_recognition_sends_uploaded_image_and_preserves_script(isolated_e
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     from app.config import get_settings
     get_settings.cache_clear()
     import app.main as main_mod
@@ -396,7 +396,7 @@ def test_gemini_recognition_sends_uploaded_image_and_preserves_script(isolated_e
         health = client.get("/api/v1/health").json()
         assert health["ocr_provider"] == "gemini"
         assert health["available_ocr_providers"] == ["gemini"]
-        assert health["gemini_model"] == "gemini-2.5-flash"
+        assert health["gemini_model"] == "gemini-3.5-flash-lite"
 
         image_bytes = make_test_image_bytes("JPEG", size=(480, 320))
         image_id = client.post(
@@ -413,7 +413,7 @@ def test_gemini_recognition_sends_uploaded_image_and_preserves_script(isolated_e
         call = model_call.call_args.kwargs
         assert call["image_bytes"] == image_bytes
         assert call["mime_type"] == "image/jpeg"
-        assert call["model_name"] == "gemini-2.5-flash"
+        assert call["model_name"] == "gemini-3.5-flash-lite"
         result = response.json()
         assert result["status"] == "completed"
         assert result["provider_name"] == "gemini"
@@ -475,7 +475,7 @@ def test_line_by_line_ocr_and_halmidi_reference_compare_keeps_three_separate_rec
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-compare-key")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     from app.config import get_settings
     get_settings.cache_clear()
@@ -660,7 +660,7 @@ def test_translation_rejects_verbatim_response_without_fabricating_translation(i
     from fastapi.testclient import TestClient
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-trans-key")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     from app.config import get_settings
     get_settings.cache_clear()
@@ -670,7 +670,7 @@ def test_translation_rejects_verbatim_response_without_fabricating_translation(i
 
     # Simulate Gemini returning verbatim source text (to test translation validation guard)
     verbatim_payload = {
-        "_model_name": "gemini-2.5-flash",
+        "_model_name": "gemini-3.5-flash-lite",
         "modern_kannada": "ಪಲ್ಮಡಿಉಂ ಮೂಳಿವಳ್ಳಿಉಂ ಕೊಟ್ಟಾರ್",
         "literal_translation": "ಪಲ್ಮಡಿಉಂ ಮೂಳಿವಳ್ಳಿಉಂ ಕೊಟ್ಟಾರ್",
         "interpretive_explanation": "Verbatim copy test.",

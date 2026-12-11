@@ -10,7 +10,7 @@ FastAPI backend for **Prachina Kannada**, providing secure inscription-image upl
 - **Database**: SQLite via SQLAlchemy 2.x (designed with portable column types for seamless PostgreSQL migration)
 - **Image Processing**: OpenCV (`opencv-python-headless`) + Pillow + NumPy
 - **AI Integration**: Official `google-genai` SDK; `GEMINI_API_KEY` is read only by the backend.
-- **Image recognition**: A single `gemini` provider sends the uploaded image itself to Gemini using the configured image-capable model. It preserves the original script and line breaks, marks uncertain/damaged characters, and does not invent unreadable text.
+- **Image recognition**: A single `gemini` provider uses Google's Interactions API to send the uploaded image itself with structured JSON output. It preserves the original script and line breaks, marks uncertain/damaged characters, and does not invent unreadable text.
 - **Translation**: A separate Gemini request creates Modern Kannada and, when requested, English translation/explanation. The original transcription remains separate and unchanged.
 
 ---
@@ -55,10 +55,18 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 | `UPLOAD_RETENTION_HOURS` | Automatic retention lifetime for uploaded files | `72` |
 | `RATE_LIMIT_PER_MINUTE` | Sliding-window rate limit per client IP | `60` |
 | `GEMINI_API_KEY` | Server-side Gemini API key (never exposed to frontend) | `""` |
-| `GEMINI_MODEL` | Supported Gemini model ID | `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Gemini model ID used by recognition, translation, and document chat through the Interactions API | `gemini-3.5-flash-lite` |
 | `GEMINI_MAX_RETRIES` | Bounded retry attempts for transient API errors | `2` |
 | `GEMINI_RETRY_BASE_DELAY_SECONDS` | Base delay for transient retries | `0.5` |
 | `GEMINI_RETRY_MAX_DELAY_SECONDS` | Maximum transient retry delay | `2.5` |
+
+`GEMINI_MODEL` is configurable for the Google AI Studio project associated with
+`GEMINI_API_KEY`. The default above is the model recommended by Google's 404
+message for users of the Interactions API. Model availability can vary by
+account; if Gemini returns HTTP 404, verify the model is enabled for that
+project and set `GEMINI_MODEL` to a model available to that account. The
+backend reports the model error directly and does not fall back to another
+model or provider.
 
 ---
 

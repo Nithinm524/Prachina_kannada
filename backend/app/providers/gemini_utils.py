@@ -34,7 +34,7 @@ def extract_http_status(exc: Exception) -> Optional[int]:
     code = getattr(exc, "code", None)
     if isinstance(code, int):
         return code
-    match = re.search(r"\b(400|401|403|404|429|500|502|503|504)\b", str(exc))
+    match = re.search(r"\b([1-5]\d\d)\b", str(exc))
     return int(match.group(1)) if match else None
 
 
@@ -85,12 +85,36 @@ def format_gemini_error(exc: Exception, model_name: str, api_key: str, operation
         message = message.replace(api_key, "[REDACTED]")
     status_code = extract_http_status(exc)
     status_label = f" (HTTP {status_code})" if status_code else ""
-    if status_code in {401, 403} or any(
+    if status_code == 401 or any(
         token in message.upper() for token in ("API_KEY_INVALID", "API KEY NOT VALID", "UNAUTHENTICATED")
     ):
-        return f"{operation} could not authenticate with Gemini. Check the backend GEMINI_API_KEY."
+        return (
+            f"{operation} could not authenticate with Gemini (HTTP 401). "
+            "Check the backend GEMINI_API_KEY."
+        )
+    if status_code == 403:
+        return (
+            f"{operation} was denied by Gemini (HTTP 403) for model '{model_name}'. "
+            f"Check API access for this key/project and model. Details: {message[:300]}"
+        )
+    if status_code == 404:
+        return (
+            f"{operation} could not use model '{model_name}' (HTTP 404). "
+            f"The model may be unavailable to this API account or unsupported by this API. "
+            f"Gemini error: {message[:300]}"
+        )
     if status_code == 429:
-        return f"{operation} is temporarily rate-limited by Gemini. Please retry later."
+        return (
+            f"{operation} is temporarily rate-limited by Gemini (HTTP 429). "
+            f"Please retry later. Details: {message[:300]}"
+        )
+    if status_code == 400:
+        return f"{operation} was rejected by Gemini (HTTP 400). Check the request. Details: {message[:300]}"
+    if status_code is not None and 500 <= status_code <= 599:
+        return (
+            f"{operation} could not complete because Gemini returned HTTP {status_code}. "
+            f"Please retry later. Details: {message[:300]}"
+        )
     if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
         return f"{operation} timed out while waiting for Gemini."
     return f"{operation} failed on model '{model_name}'{status_label}: {message[:400]}"

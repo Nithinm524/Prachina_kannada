@@ -20,7 +20,7 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("STORAGE_DIR", str(storage_dir))
     monkeypatch.setenv("MAX_UPLOAD_SIZE_MB", "1")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "500")
 
     from app.config import get_settings
