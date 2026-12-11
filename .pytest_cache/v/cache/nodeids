@@ -1,0 +1,23 @@
+[
+  "backend/tests/test_api.py::test_async_recognition_mode_and_manual_correction_with_mocked_gemini",
+  "backend/tests/test_api.py::test_district_images_endpoint_returns_all_31_districts_unique_verified_photos",
+  "backend/tests/test_api.py::test_gemini_vision_all_models_unavailable_returns_actual_error",
+  "backend/tests/test_api.py::test_gemini_vision_cooldown_prefers_healthy_fallback_on_subsequent_calls",
+  "backend/tests/test_api.py::test_gemini_vision_fallback_success_on_503_and_skips_unconfirmed_models",
+  "backend/tests/test_api.py::test_gemini_vision_invalid_api_key_does_not_retry_or_fallback",
+  "backend/tests/test_api.py::test_gemini_vision_missing_key_returns_clear_error_and_preserves_variants",
+  "backend/tests/test_api.py::test_gemini_vision_primary_success_does_not_fallback",
+  "backend/tests/test_api.py::test_gemini_vision_upload_recognize_correct_translate_flow",
+  "backend/tests/test_api.py::test_health_endpoint_hides_secrets",
+  "backend/tests/test_api.py::test_heritage_images_endpoint_returns_eight_unique_verified_records",
+  "backend/tests/test_api.py::test_history_crud_and_utf8_exports",
+  "backend/tests/test_api.py::test_history_json_and_zip_backup_exports_preserve_separate_records",
+  "backend/tests/test_api.py::test_inscriptions_and_glossary_search_filter_pagination",
+  "backend/tests/test_api.py::test_line_by_line_ocr_and_halmidi_reference_compare_keeps_three_separate_records",
+  "backend/tests/test_api.py::test_recognition_returns_model_not_configured_without_fabrication",
+  "backend/tests/test_api.py::test_stone_preprocessing_variants_and_screenshot_warning",
+  "backend/tests/test_api.py::test_translation_requires_gemini_config_and_works_when_mocked",
+  "backend/tests/test_api.py::test_translation_returns_distinct_modern_kannada_not_verbatim",
+  "backend/tests/test_api.py::test_upload_preprocess_and_delete_flow",
+  "backend/tests/test_api.py::test_upload_validation_rejects_bad_types_corrupt_and_oversized"
+]

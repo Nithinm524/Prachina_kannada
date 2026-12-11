@@ -1,0 +1,415 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-archivo: 'Archivo', -apple-system, sans-serif;
+    --font-onest: 'Onest', -apple-system, sans-serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-oswald: 'Oswald', sans-serif;
+    --font-montserrat: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Onest', 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-kannada: 'Noto Serif Kannada', 'Noto Sans Kannada', serif;
+    --font-kannada-sans: 'Noto Sans Kannada', 'Onest', sans-serif;
+
+    --deep: #121110;
+    --dark: #1F1815;
+    --accent: #5D3827;
+    --soft: #C5794B;
+    --light: #EDE3DA;
+
+    --litho-bg: #121110;
+    --litho-head: #0c0a07;
+    --litho-text: #f4ece2;
+    --litho-muted: #b9a993;
+    --litho-body: #d9ccb9;
+    --litho-sand: #d9b892;
+    --litho-terracotta: #c47a52;
+    --litho-gold: #d4a24f;
+  }
+
+  html {
+    scroll-padding-top: 84px;
+    overflow-x: clip;
+    background-color: #121110;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    font-family: var(--font-montserrat);
+    background-color: #120f0b;
+    color: #f4ece2;
+    overflow-x: clip;
+  }
+}
+
+.font-archivo {
+  font-family: var(--font-archivo);
+}
+
+.font-onest {
+  font-family: var(--font-onest);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-oswald {
+  font-family: var(--font-oswald);
+}
+
+.font-montserrat {
+  font-family: var(--font-montserrat);
+}
+
+.font-kannada {
+  font-family: var(--font-kannada);
+  line-height: 1.85;
+}
+
+.font-kannada-sans {
+  font-family: var(--font-kannada-sans);
+  line-height: 1.75;
+}
+
+/* LITHO-inspired Outlined Monument Typography */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px #f4ece2;
+}
+
+@media (min-width: 1024px) {
+  .text-outline {
+    -webkit-text-stroke: 2px #f4ece2;
+  }
+}
+
+.text-outline-gold {
+  color: transparent;
+  -webkit-text-stroke: 1px #d4a24f;
+}
+
+@media (min-width: 1024px) {
+  .text-outline-gold {
+    -webkit-text-stroke: 1.5px #d4a24f;
+  }
+}
+
+/* LITHO Marquee Strip */
+.litho-strip {
+  display: flex;
+  white-space: nowrap;
+  width: max-content;
+}
+
+/* LITHO White-Wipe Difference-Invert List Hover */
+.litho-wipe-item {
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.litho-wipe-item::before {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  bottom: 0.15rem;
+  top: 100%;
+  background-color: #f4ece2;
+  transition: top 0.55s cubic-bezier(0, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.litho-wipe-item:hover::before,
+.litho-wipe-item:focus-visible::before {
+  top: 0;
+}
+
+.litho-wipe-label {
+  position: relative;
+  z-index: 1;
+  mix-blend-mode: difference;
+  color: #f4ece2;
+}
+
+/* Desktop Custom Cursor Mode (Homepage active >=1024px) */
+@media (min-width: 1024px) and (pointer: fine) {
+  body.litho-cursor-active,
+  body.litho-cursor-active a,
+  body.litho-cursor-active button {
+    cursor: none !important;
+  }
+}
+
+/* Karnataka Heritage Atmospheric and Texture Gradients */
+.heritage-atmosphere {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(196, 154, 69, 0.18), transparent),
+    radial-gradient(circle at 85% 20%, rgba(169, 86, 54, 0.11), transparent 45%),
+    radial-gradient(circle at 15% 75%, rgba(73, 107, 80, 0.1), transparent 45%);
+}
+
+.heritage-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(196, 154, 69, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(196, 154, 69, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.heritage-card-shadow {
+  box-shadow: 0 4px 20px -2px rgba(89, 70, 56, 0.08), 0 2px 6px -1px rgba(89, 70, 56, 0.04);
+}
+
+.heritage-card-shadow-hover {
+  box-shadow: 0 14px 34px -4px rgba(113, 59, 54, 0.18), 0 4px 14px -2px rgba(196, 154, 69, 0.25);
+}
+
+/* 3D Perspective Stage for Cards */
+.heritage-perspective {
+  perspective: 1200px;
+}
+
+.heritage-3d-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease;
+}
+
+/* Subtle Golden Museum Light Reflection Sweep (GPU Transform Only) */
+.heritage-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.heritage-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(229, 180, 91, 0.18) 45%,
+    rgba(255, 249, 237, 0.26) 50%,
+    rgba(229, 180, 91, 0.14) 55%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.heritage-shine:hover::after {
+  transform: translateX(280%) skewX(-18deg);
+}
+
+/* Smooth Touch & Trackpad Horizontal Scrolling */
+.heritage-horizontal-track {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+/* Custom Smooth Horizontal Scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.heritage-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.heritage-scrollbar::-webkit-scrollbar-track {
+  background: #EFE3CD;
+  border-radius: 9999px;
+}
+.heritage-scrollbar::-webkit-scrollbar-thumb {
+  background: #C49A45;
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+.heritage-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #A95636;
+}
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1.0) translate(0px, 0px);
+  }
+  50% {
+    transform: scale(1.06) translate(-10px, -6px);
+  }
+  100% {
+    transform: scale(1.12) translate(10px, -4px);
+  }
+}
+
+@keyframes heritageFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -14px, 0px) rotate(2.5deg);
+  }
+}
+
+@keyframes heritageFloatReverse {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-8px, 12px, 0px) rotate(-2.5deg);
+  }
+}
+
+@keyframes heritageOrbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes heritageGoldPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.05);
+  }
+}
+
+.animate-heritage-float {
+  animation: heritageFloatSlow 7.5s ease-in-out infinite;
+}
+
+.animate-heritage-float-reverse {
+  animation: heritageFloatReverse 9s ease-in-out infinite;
+}
+
+.animate-heritage-orbit {
+  animation: heritageOrbitSlow 65s linear infinite;
+}
+
+.animate-heritage-gold-pulse {
+  animation: heritageGoldPulse 5s ease-in-out infinite;
+}
+
+/* Crisp Atmospheric Golden Dust Motes (GPU translate3d + opacity only) */
+@keyframes heritageDustDrift {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate3d(0px, 0px, 0px) scale(0.9);
+  }
+  35% {
+    opacity: 0.72;
+    transform: translate3d(10px, -22px, 0px) scale(1.2);
+  }
+  70% {
+    opacity: 0.45;
+    transform: translate3d(-8px, -38px, 0px) scale(1.0);
+  }
+}
+
+.heritage-dust-mote {
+  animation-name: heritageDustDrift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Delicate Diagonal Sunlight Shafts */
+@keyframes heritageRaySweep {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: rotate(-16deg) translate3d(0px, 0px, 0px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: rotate(-14.5deg) translate3d(18px, 6px, 0px);
+  }
+}
+
+@keyframes heritageRaySweepSlow {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: rotate(-14deg) translate3d(0px, 0px, 0px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: rotate(-15.5deg) translate3d(-16px, 4px, 0px);
+  }
+}
+
+.heritage-light-ray {
+  animation: heritageRaySweep 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.heritage-light-ray-slow {
+  animation: heritageRaySweepSlow 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Tactile Architectural Input & Button Focus Polish */
+.heritage-input-focus {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.heritage-input-focus:focus {
+  box-shadow: 0 0 0 3px rgba(196, 154, 69, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .heritage-shine::after {
+    display: none;
+  }
+
+  .animate-heritage-float,
+  .animate-heritage-float-reverse,
+  .animate-heritage-orbit,
+  .animate-heritage-gold-pulse,
+  .heritage-dust-mote,
+  .heritage-light-ray,
+  .heritage-light-ray-slow {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
