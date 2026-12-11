@@ -19,16 +19,12 @@ def isolated_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_path.as_posix()}")
     monkeypatch.setenv("STORAGE_DIR", str(storage_dir))
     monkeypatch.setenv("MAX_UPLOAD_SIZE_MB", "1")
-    monkeypatch.setenv("OCR_PROVIDER", "custom")
-    monkeypatch.setenv("CUSTOM_OCR_MODEL_PATH", "")
     monkeypatch.setenv("GEMINI_API_KEY", "")
-    monkeypatch.setenv("GEMINI_MODEL", "")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
     monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "500")
 
     from app.config import get_settings
-    from app.providers.gemini_vision_ocr import reset_model_cooldowns
     get_settings.cache_clear()
-    reset_model_cooldowns()
 
     import app.database as db_mod
     import app.main as main_mod

@@ -76,7 +76,7 @@ Return a JSON object with these exact keys:
 }}"""
 
 
-EXPERIMENTAL_VISION_SYSTEM_PROMPT = """You are assisting an epigraphist performing an EXPERIMENTAL line-by-line visual inspection of an uploaded image for Kannada epigraphy.
+IMAGE_RECOGNITION_SYSTEM_PROMPT = """You are assisting an epigraphist with a careful line-by-line visual reading of the supplied Kannada inscription image.
 
 STRICT SCHOLARLY INTEGRITY RULES:
 1. FIRST classify the uploaded image's source type accurately:
@@ -93,12 +93,12 @@ STRICT SCHOLARLY INTEGRITY RULES:
 5. Return ONLY raw transcribed script inside `line_by_line`, `recognized_lines`, and `extracted_text` — NEVER include Modern Kannada translations or English commentary inside transcription fields.
 6. Mark damaged, eroded, chipped, or unreadable glyphs explicitly with `[ಭಗ್ನ]` and uncertain or partially legible glyphs with `[ಅಸ್ಪಷ್ಟ]` (or `[ಅಸ್ಪಷ್ಟ: tentative]`).
 7. NEVER hallucinate, invent missing words, or reproduce Halmidi Shasana / Kappe Arabhatta from memory if those exact characters are not visibly legible in the uploaded image.
-8. NEVER output numeric confidence scores or accuracy percentages.
+8. Do not output numeric confidence scores or accuracy percentages. Explain uncertainty qualitatively.
 9. If no clear Kannada inscription or script is visible, set `is_inscription_detected` to false and `extracted_text` to "".
 10. Respond ONLY with valid JSON matching the requested schema."""
 
 
-EXPERIMENTAL_VISION_PROMPT = """Inspect the attached image carefully in two steps:
+IMAGE_RECOGNITION_PROMPT = """Inspect the attached image itself carefully:
 Step 1: Classify whether the image is an actual carved stone/manuscript inscription photograph, a printed/handwritten transcription, or a digital screenshot.
 Step 2: Read each carved or written line sequentially from top to bottom (line 1, line 2, ...) and transcribe ONLY the directly visible Kannada characters, preserving archaic historical spellings without converting anything to Modern Kannada.
 
@@ -123,5 +123,9 @@ Return a JSON object with these exact keys:
   "uncertain_segments": [
     {"text": "uncertain segment or [ಅಸ್ಪಷ್ಟ]", "reason": "Why it is uncertain (e.g., weathered stone, shadow, partial glyph)", "line": 1}
   ],
-  "damaged_portions": ["Explicit description of broken, eroded, or unreadable portions"]
+  "damaged_portions": ["Explicit description of broken, eroded, or unreadable portions"],
+  "confidence_info": {
+    "numeric_confidence_available": false,
+    "assessment": "Qualitative explanation of legibility and uncertainty; do not claim a percentage"
+  }
 }"""

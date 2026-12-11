@@ -36,9 +36,8 @@ class DocumentService:
                 recognition_data = {
                     "job_id": job.id,
                     "status": job.status,
-                    "provider_name": job.provider_name,
+                    "provider_name": "gemini",
                     "model_name": job.model_name,
-                    "is_experimental": job.is_experimental,
                     "is_inscription_detected": job.is_inscription_detected,
                     "image_source_type": job.image_source_type or "unknown",
                     "image_source_warnings": job.image_source_warnings or [],
@@ -68,8 +67,7 @@ class DocumentService:
                     "word_by_word": tr.word_by_word or [],
                     "sentence_explanations": tr.sentence_explanations or [],
                     "uncertainty_notes": tr.uncertainty_notes or [],
-                    "provider_name": tr.provider_name,
-                    "is_experimental_ai": tr.is_experimental_ai,
+                    "provider_name": "gemini",
                 }
 
         image_info: Optional[Dict[str, Any]] = None

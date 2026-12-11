@@ -9,7 +9,6 @@ import {
   FileJson,
   FileText,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 import type {
   Language,
@@ -156,17 +155,6 @@ export function TranslationWorkspace({
           <h3 className="font-display text-2xl font-bold text-[#292821]">
             {copy.results.translationTitle}
           </h3>
-          {translation.isExperimentalAi && (
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#A95636]">
-              <Sparkles className="w-3 h-3" />
-              <span>
-                {translation.disclaimer ||
-                  (language === 'kn'
-                    ? 'ಪ್ರಾಯೋಗಿಕ AI ವಿದ್ವತ್ಪೂರ್ಣ ವ್ಯಾಖ್ಯಾನ — ಶಾಸನ ಮೂಲಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.'
-                    : 'Experimental AI scholarly interpretation — verify against published epigraphic editions.')}
-              </span>
-            </p>
-          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

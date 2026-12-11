@@ -41,17 +41,8 @@ class Settings(BaseSettings):
 
     rate_limit_per_minute: int = Field(default=60, alias="RATE_LIMIT_PER_MINUTE")
 
-    ocr_provider: str = Field(default="gemini_experimental", alias="OCR_PROVIDER")
-    custom_ocr_model_path: str = Field(default="", alias="CUSTOM_OCR_MODEL_PATH")
-    custom_ocr_framework: str = Field(default="onnx", alias="CUSTOM_OCR_FRAMEWORK")
-
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
-    gemini_model: str = Field(default="gemini-4-hydrogen", alias="GEMINI_MODEL")
-    gemini_fallback_model: str = Field(default="gemini-3.8-flash", alias="GEMINI_FALLBACK_MODEL")
-    gemini_secondary_fallback_model: str = Field(
-        default="gemini-3.5-flash-lite",
-        alias="GEMINI_SECONDARY_FALLBACK_MODEL",
-    )
+    gemini_model: str = Field(default="gemini-2.5-flash", alias="GEMINI_MODEL")
     gemini_max_retries: int = Field(default=2, alias="GEMINI_MAX_RETRIES")
     gemini_retry_base_delay_seconds: float = Field(
         default=0.5,
@@ -60,10 +51,6 @@ class Settings(BaseSettings):
     gemini_retry_max_delay_seconds: float = Field(
         default=2.5,
         alias="GEMINI_RETRY_MAX_DELAY_SECONDS",
-    )
-    gemini_model_cooldown_seconds: float = Field(
-        default=120.0,
-        alias="GEMINI_MODEL_COOLDOWN_SECONDS",
     )
 
     @property

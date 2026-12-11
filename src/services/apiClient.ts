@@ -221,7 +221,6 @@ export interface BackendHealth {
   database_connected: boolean;
   ocr_provider: string;
   available_ocr_providers?: string[];
-  custom_ocr_model_configured: boolean;
   gemini_configured: boolean;
   gemini_model_configured: boolean;
   gemini_model?: string | null;
@@ -286,7 +285,6 @@ interface BackendRecognitionJob {
   status: OcrJobStatus;
   provider_name: string;
   model_name?: string | null;
-  is_experimental: boolean;
   is_inscription_detected: boolean;
   image_source_type?: ImageSourceType;
   image_source_warnings?: string[];
@@ -335,7 +333,7 @@ export function mapRecognitionJob(raw: BackendRecognitionJob): RecognitionResult
       'Recognition did not complete; no text or confidence score was fabricated.';
   } else if (raw.status === 'model_not_configured') {
     confidenceNote =
-      'Custom OCR model weights not configured: preprocessing finished cleanly without inventing text or confidence scores.';
+      'Gemini recognition is not configured; no text or confidence score was fabricated.';
   } else if (raw.confidence_info && typeof raw.confidence_info.assessment === 'string') {
     confidenceNote = raw.confidence_info.assessment;
   }
@@ -348,7 +346,6 @@ export function mapRecognitionJob(raw: BackendRecognitionJob): RecognitionResult
     status: raw.status,
     providerName: raw.provider_name,
     modelName: raw.model_name,
-    isExperimental: raw.is_experimental,
     isInscriptionDetected: raw.is_inscription_detected,
     imageSourceType: raw.image_source_type || 'unknown',
     imageSourceWarnings: raw.image_source_warnings || [],
@@ -391,7 +388,6 @@ export async function triggerRecognitionJob(
   imageId: string,
   options?: {
     periodHint?: string;
-    ocrProvider?: 'gemini_experimental' | 'custom';
     runPreprocessing?: boolean;
     asyncMode?: boolean;
   }
@@ -403,7 +399,7 @@ export async function triggerRecognitionJob(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         period_hint: options?.periodHint || null,
-        ocr_provider: options?.ocrProvider || null,
+        ocr_provider: 'gemini',
         run_preprocessing: options?.runPreprocessing ?? true,
         preferred_variant: 'original',
         async_mode: options?.asyncMode ?? false,
@@ -444,7 +440,6 @@ interface BackendTranslationResponse {
   uncertainty_notes: string[];
   ai_interpretation?: { disclaimer?: string } | null;
   provider_name: string;
-  is_experimental_ai: boolean;
 }
 
 export function mapTranslationResponse(raw: BackendTranslationResponse): TranslationResult {
@@ -469,7 +464,6 @@ export function mapTranslationResponse(raw: BackendTranslationResponse): Transla
     })),
     uncertainInterpretations: raw.uncertainty_notes || [],
     providerName: raw.provider_name,
-    isExperimentalAi: raw.is_experimental_ai,
     disclaimer: raw.ai_interpretation?.disclaimer,
   };
 }

@@ -9,7 +9,6 @@ class OcrProviderResult:
     status: str  # completed | model_not_configured | failed
     provider_name: str
     model_name: Optional[str] = None
-    is_experimental: bool = False
     is_inscription_detected: bool = False
     image_source_type: str = "unknown"
     image_source_reason: str = ""
@@ -33,7 +32,7 @@ class BaseOcrProvider(ABC):
 
     @abstractmethod
     def is_configured(self) -> bool:
-        """Return True only when required model weights or credentials are available."""
+        """Return True only when required backend credentials are available."""
 
     @abstractmethod
     def recognize(
@@ -42,4 +41,4 @@ class BaseOcrProvider(ABC):
         mime_type: str,
         period_hint: Optional[str] = None,
     ) -> OcrProviderResult:
-        """Execute recognition on a preprocessed inscription image."""
+        """Recognize characters in an uploaded inscription image."""

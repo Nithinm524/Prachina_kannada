@@ -177,6 +177,7 @@ def chat_with_document(
     from app.models.history import HistoryDocument
     from app.models.recognition import RecognitionJob
     from app.models.translation import TranslationRecord
+    from app.providers.gemini_utils import format_gemini_error
 
     doc = db.get(HistoryDocument, doc_id)
     if not doc:
@@ -208,9 +209,9 @@ def chat_with_document(
 
     client = genai.Client(
         api_key=settings.gemini_api_key.strip(),
-        http_options={"headers": {"User-Agent": "aistudio-build"}},
+        http_options=types.HttpOptions(timeout=60_000),
     )
-    model = settings.gemini_model.strip() or "gemini-4-hydrogen"
+    model = settings.gemini_model.strip() or "gemini-2.5-flash"
 
     prompt = f"""You are an expert Kannada epigraphist and historical linguist. A researcher is asking a question about the following historical inscription document.
 
@@ -233,5 +234,13 @@ Provide a clear, scholarly, and helpful response in professional epigraphic deta
         answer = res.text or "No response generated."
         return {"answer": answer, "model": model}
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Gemini chat failed: {str(exc)}")
+        raise HTTPException(
+            status_code=502,
+            detail=format_gemini_error(
+                exc,
+                model,
+                settings.gemini_api_key.strip(),
+                "Gemini chat",
+            ),
+        ) from exc
 

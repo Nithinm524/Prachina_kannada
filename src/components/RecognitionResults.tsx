@@ -55,6 +55,22 @@ interface RecognitionResultsProps {
   onNotify?: (text: string, type?: 'success' | 'info' | 'error') => void;
 }
 
+function renderUncertaintyMarkers(text: string) {
+  return text.split(/(\[(?:ಅಸ್ಪಷ್ಟ|ಭಗ್ನ)(?::[^\]]+)?\])/g).map((part, index) =>
+    /^\[(?:ಅಸ್ಪಷ್ಟ|ಭಗ್ನ)(?::[^\]]+)?\]$/.test(part) ? (
+      <mark
+        key={`${part}-${index}`}
+        className="rounded bg-amber-200 px-1 text-[#713B36] underline decoration-dotted underline-offset-2"
+        title="Uncertain or damaged characters; verify against the image"
+      >
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  );
+}
+
 const FALLBACK_HALMIDI_REF: ScholarlyReferenceInfo = {
   referenceId: 'halmidi-shasana',
   title: 'Halmidi Shasana (c. 450 CE) — Scholarly Critical Reading',
@@ -293,13 +309,13 @@ export function RecognitionResults({
           <div className="space-y-1">
             <p className="font-bold text-[#713B36]">
               {language === 'kn'
-                ? 'ಪ್ರಾಚೀನ ಕನ್ನಡ OCR ಮಾದರಿ ಲಭ್ಯವಿಲ್ಲ'
-                : 'Ancient Kannada OCR Model Not Configured'}
+                ? 'Gemini ಗುರುತಿಸುವಿಕೆ ಕಾನ್ಫಿಗರ್ ಆಗಿಲ್ಲ'
+                : 'Gemini Recognition Not Configured'}
             </p>
             <p className="text-xs sm:text-sm text-[#594638] leading-relaxed">
               {language === 'kn'
-                ? 'ಪ್ರಾಚೀನ ಕನ್ನಡ OCR ಮಾದರಿಯನ್ನು ಕಾನ್ಫಿಗರ್ ಮಾಡಲಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಪಠ್ಯವನ್ನು ಕೆಳಗೆ ನಮೂದಿಸಿ ಅನುವಾದಿಸಿ.'
-                : 'OCR model weights are not configured. You can enter or paste transcribed Kannada text below to translate.'}
+                ? 'ಸರ್ವರ್‌ನಲ್ಲಿ GEMINI_API_KEY ಹೊಂದಿಸಿ ಅಥವಾ ಕೆಳಗೆ ಕನ್ನಡ ಪಠ್ಯವನ್ನು ನಮೂದಿಸಿ.'
+                : 'Configure GEMINI_API_KEY on the backend, or enter/paste Kannada text below to translate.'}
             </p>
           </div>
         </div>
@@ -319,6 +335,9 @@ export function RecognitionResults({
         variant="rise"
         className="rounded-2xl border border-[#C49A45]/45 bg-[#EFE3CD]/85 p-5 sm:p-6 space-y-4 shadow-sm"
       >
+        <p className="text-xs text-[#594638]">
+          Uncertainty markers are highlighted; verify them against the uploaded image before using the reading.
+        </p>
         {/* Section Heading & View Controls in Top-Right Corner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#C49A45]/30 pb-4">
           <div>
@@ -411,7 +430,7 @@ export function RecognitionResults({
                     {/* Clean Kannada Text Container */}
                     <div className="flex-1 min-w-0">
                       <p className="font-kannada text-base sm:text-lg leading-relaxed text-[#292821] break-words">
-                        {line.text}
+                        {renderUncertaintyMarkers(line.text)}
                       </p>
                     </div>
                   </div>
@@ -428,12 +447,61 @@ export function RecognitionResults({
               className="rounded-xl border border-[#C49A45]/35 bg-[#F8F3E8] p-5 sm:p-6"
             >
               <p className="font-kannada text-base sm:text-lg leading-loose text-[#292821] whitespace-pre-wrap break-words">
-                {originalOcrText || (language === 'kn' ? '[ಯಾವುದೇ ಪಠ್ಯ ಗುರುತಿಸಲಾಗಿಲ್ಲ]' : '[No recognized text]')}
+                {originalOcrText
+                  ? renderUncertaintyMarkers(originalOcrText)
+                  : language === 'kn'
+                    ? '[ಯಾವುದೇ ಪಠ್ಯ ಗುರುತಿಸಲಾಗಿಲ್ಲ]'
+                    : '[No recognized text]'}
               </p>
             </motion.div>
           )}
         </AnimatePresence>
       </CinematicReveal>
+
+      {(recognition.confidenceNote ||
+        recognition.uncertainSegments.length > 0 ||
+        recognition.damagedPortions.length > 0 ||
+        recognition.epigraphicNotes ||
+        recognition.imageSourceWarnings?.length) && (
+        <section
+          aria-label="Recognition confidence and uncertainty"
+          className="rounded-xl border border-amber-700/25 bg-amber-50/75 p-4 sm:p-5 space-y-3"
+        >
+          <h4 className="text-xs font-bold uppercase tracking-wider text-[#713B36]">
+            Reading notes and uncertainty
+          </h4>
+          {recognition.confidenceNote && (
+            <p className="text-sm leading-relaxed text-[#594638]">
+              {recognition.confidenceNote}
+            </p>
+          )}
+          {recognition.uncertainSegments.length > 0 && (
+            <ul className="space-y-1 text-sm text-[#594638]">
+              {recognition.uncertainSegments.map((segment, index) => (
+                <li key={`${segment.text}-${segment.line ?? index}`}>
+                  <span className="font-semibold">{segment.text}</span>
+                  {segment.line ? ` · line ${segment.line}` : ''}: {segment.reason}
+                </li>
+              ))}
+            </ul>
+          )}
+          {recognition.damagedPortions.length > 0 && (
+            <p className="text-sm leading-relaxed text-[#594638]">
+              Damaged areas: {recognition.damagedPortions.join('; ')}
+            </p>
+          )}
+          {recognition.epigraphicNotes && (
+            <p className="text-sm leading-relaxed text-[#594638]">
+              {recognition.epigraphicNotes}
+            </p>
+          )}
+          {recognition.imageSourceWarnings?.map((warning) => (
+            <p key={warning} className="text-xs leading-relaxed text-[#713B36]">
+              {warning}
+            </p>
+          ))}
+        </section>
+      )}
 
       {/* =========================================================================
           SECTION 2: CORRECTED ANCIENT KANNADA TEXT

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -28,7 +28,7 @@ class ScholarlyReferenceOut(BaseModel):
 
 class RecognitionRequest(BaseModel):
     period_hint: Optional[str] = Field(default=None, max_length=255)
-    ocr_provider: Optional[str] = Field(default=None, max_length=64)
+    ocr_provider: Optional[Literal["gemini"]] = None
     run_preprocessing: bool = True
     preferred_variant: str = Field(default="original")
     async_mode: bool = False
@@ -63,7 +63,6 @@ class RecognitionJobResponse(BaseModel):
     status: str  # queued | processing | completed | model_not_configured | failed
     provider_name: str
     model_name: Optional[str] = None
-    is_experimental: bool = False
     is_inscription_detected: bool = False
     image_source_type: str = "unknown"
     image_source_warnings: List[str] = Field(default_factory=list)

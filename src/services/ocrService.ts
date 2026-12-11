@@ -10,7 +10,6 @@ export interface OcrRequestPayload {
   mimeType: string;
   fileName?: string;
   periodHint?: string;
-  ocrProvider?: 'gemini_experimental' | 'custom';
   rotationDegrees?: number;
   existingImageId?: string;
   file?: File;
@@ -60,7 +59,6 @@ export class BackendOcrService implements IOcrService {
 
     return triggerRecognitionJob(imageId, {
       periodHint: payload.periodHint,
-      ocrProvider: payload.ocrProvider,
       runPreprocessing: true,
       asyncMode: false,
     });

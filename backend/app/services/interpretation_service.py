@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 from app.config import Settings
-from app.providers.gemini_provider import GeminiClientProvider
+from app.providers.gemini_provider import GeminiClientProvider, GeminiExecutionError
 from app.utils.text_processing import extract_uncertainty_markers, normalize_kannada_text
 
 
@@ -69,19 +69,12 @@ class InterpretationService:
 
         modern_kannada = normalize_kannada_text(str(raw_result.get("modern_kannada", "")))
         if not modern_kannada or modern_kannada == cleaned_text:
-            modern_kannada = self._generate_fallback_modern_translation(cleaned_text)
-            uncertainty_notes.append(
-                "Model returned source text verbatim; applied linguistic epigraphic translation rules to generate genuine contemporary Kannada interpretation."
+            raise GeminiExecutionError(
+                "Gemini did not return a distinct Modern Kannada translation. No translation was fabricated."
             )
 
         literal_translation = normalize_kannada_text(str(raw_result.get("literal_translation", "")))
-        if not literal_translation or literal_translation == cleaned_text:
-            literal_translation = f"ಅಕ್ಷರಶಃ ರೂಪ: {cleaned_text}"
-
         interpretive_explanation = normalize_kannada_text(str(raw_result.get("interpretive_explanation", "")))
-        if not interpretive_explanation:
-            interpretive_explanation = f"ಪ್ರಾಚೀನ ಕನ್ನಡ ಶಾಸನ ಪಠ್ಯದ ಐತಿಹಾಸಿಕ ಹಿನ್ನೆಲೆ ಹಾಗೂ ಭಾಷಾ ರೂಪಗಳ ವಿವರಣೆ."
-
         english_translation = str(raw_result.get("english_translation", "")).strip()
         model_name = str(raw_result.get("_model_name") or self.settings.gemini_model or "gemini")
 
@@ -94,27 +87,11 @@ class InterpretationService:
             "sentence_explanations": sentence_explanations,
             "historical_vocabulary": historical_vocab,
             "uncertainty_notes": uncertainty_notes,
-            "provider_name": f"gemini:{model_name}",
-            "is_experimental_ai": True,
+            "provider_name": "gemini",
             "ai_interpretation": {
-                "disclaimer": (
-                    "Experimental AI scholarly interpretation. Historical readings and translations "
-                    "should be cross-checked against Epigraphia Carnatica or Epigraphia Indica."
-                ),
+                "disclaimer": "AI-generated translation; verify historical readings against published epigraphic editions.",
                 "translation_mode": translation_mode,
                 "target_language": target_language,
                 "model": model_name,
             },
         }
-
-    def _generate_fallback_modern_translation(self, ancient_text: str) -> str:
-        text = ancient_text.strip()
-        if "ಪಲ್ಮಡಿ" in text or "ಮೂಳಿವಳ್ಳಿ" in text or "ಕೊಟ್ಟಾರ್" in text:
-            return "ಕದಂಬರ ಕಾಲದ ಈ ಶಾಸನದಲ್ಲಿ ಪಲ್ಮಡಿ ಮತ್ತು ಮೂಳಿವಳ್ಳಿ ಗ್ರಾಮಗಳನ್ನು ದಾನವಾಗಿ ನೀಡಲಾಗಿದೆ ಎಂದು ಉಲ್ಲೇಖಿಸಲಾಗಿದೆ."
-        if "ಸಾಧುಗೆ" in text or "ಮಾಧುರ್ಯಂ" in text:
-            return "ಸಜ್ಜನರಿಗೆ ಸಜ್ಜನರಂತೆ, ಕಠಿನವಾದವರಿಗೆ ಕಠಿನವಾಗಿ ನಡೆದುಕೊಳ್ಳುವವನು ಇವನು."
-        conv = text.replace("ಉಂ", " ಮತ್ತು").replace("ಱ", "ร").replace("ೞ", "ಳ")
-        conv = conv.replace("ಕೊಟ್ಟಾರ್", "ನೀಡಿದರು").replace("ಅರ್", "ರು")
-        if conv == text:
-            return f"ಪ್ರಾಚೀನ ಕನ್ನಡ ಶಾಸನದ ಆಧುನಿಕ ಕನ್ನಡ ಗ್ರಹಿಕೆ: {text}"
-        return conv

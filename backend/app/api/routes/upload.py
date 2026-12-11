@@ -39,7 +39,7 @@ async def upload_inscription_image(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> UploadImageResponse:
-    raw_bytes = await file.read()
+    raw_bytes = await file.read(settings.max_upload_bytes + 1)
     clean_name, normalized_mime, width, height, pil_format = validate_uploaded_image(
         raw_bytes=raw_bytes,
         filename=file.filename,

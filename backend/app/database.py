@@ -69,3 +69,23 @@ def init_db() -> None:
                     conn.exec_driver_sql(
                         f"ALTER TABLE recognition_jobs ADD COLUMN {col_name} {col_def}"
                     )
+            legacy_columns = {
+                "recognition_jobs": ("is_experimental",),
+                "translations": ("is_experimental_ai",),
+            }
+            for table_name, columns in legacy_columns.items():
+                rows = conn.exec_driver_sql(f"PRAGMA table_info({table_name})").fetchall()
+                existing_cols = {row[1] for row in rows}
+                for col_name in columns:
+                    if col_name in existing_cols:
+                        conn.exec_driver_sql(
+                            f"ALTER TABLE {table_name} DROP COLUMN {col_name}"
+                        )
+    elif engine.dialect.name == "postgresql":
+        with engine.begin() as conn:
+            conn.exec_driver_sql(
+                "ALTER TABLE recognition_jobs DROP COLUMN IF EXISTS is_experimental"
+            )
+            conn.exec_driver_sql(
+                "ALTER TABLE translations DROP COLUMN IF EXISTS is_experimental_ai"
+            )

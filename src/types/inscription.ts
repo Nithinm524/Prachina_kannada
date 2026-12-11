@@ -108,7 +108,6 @@ export interface RecognitionResult {
   status?: OcrJobStatus;
   providerName?: string;
   modelName?: string | null;
-  isExperimental?: boolean;
   isInscriptionDetected: boolean;
   imageSourceType?: ImageSourceType;
   imageSourceWarnings?: string[];
@@ -152,7 +151,6 @@ export interface TranslationResult {
   wordByWord: WordMeaning[];
   uncertainInterpretations: string[];
   providerName?: string;
-  isExperimentalAi?: boolean;
   disclaimer?: string;
 }
 

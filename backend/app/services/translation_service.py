@@ -86,7 +86,6 @@ class TranslationService:
             uncertainty_notes=interpreted["uncertainty_notes"],
             ai_interpretation=interpreted["ai_interpretation"],
             provider_name=interpreted["provider_name"],
-            is_experimental_ai=interpreted["is_experimental_ai"],
         )
         db.add(record)
         db.commit()
@@ -107,6 +106,5 @@ class TranslationService:
             uncertainty_notes=record.uncertainty_notes,
             ai_interpretation=record.ai_interpretation,
             provider_name=record.provider_name,
-            is_experimental_ai=record.is_experimental_ai,
             created_at=record.created_at,
         )

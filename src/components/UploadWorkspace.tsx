@@ -125,7 +125,6 @@ export function UploadWorkspace({
   >(loadedRecord?.imageDimensions);
   const [rotation, setRotation] = useState<number>(0);
   const [periodHint, setPeriodHint] = useState<string>(loadedRecord?.periodHint || '');
-  const [ocrProvider, setOcrProvider] = useState<'gemini_experimental' | 'custom'>('gemini_experimental');
   const [translationMode, setTranslationMode] = useState<'balanced' | 'literal' | 'simple'>('balanced');
   const [isDragging, setIsDragging] = useState(false);
 
@@ -157,12 +156,13 @@ export function UploadWorkspace({
     try {
       const health = await fetchBackendHealth();
       setBackendReachable('online');
-      if (health.custom_ocr_model_configured && health.ocr_provider === 'custom') {
-        setOcrProvider('custom');
+      if (!health.gemini_configured) {
+        setErrorMessage('Gemini recognition requires GEMINI_API_KEY in the backend environment.');
+      } else if (!health.gemini_model_configured) {
+        setErrorMessage('Gemini recognition requires a supported GEMINI_MODEL in the backend environment.');
       } else {
-        setOcrProvider('gemini_experimental');
+        setErrorMessage((prev) => (prev === BACKEND_UNREACHABLE_MESSAGE ? null : prev));
       }
-      setErrorMessage((prev) => (prev === BACKEND_UNREACHABLE_MESSAGE ? null : prev));
     } catch (err) {
       setBackendReachable('offline');
       if (err instanceof ApiError && err.isUnreachable) {
@@ -286,7 +286,6 @@ export function UploadWorkspace({
         mimeType,
         fileName,
         periodHint: periodHint || undefined,
-        ocrProvider,
         rotationDegrees: rotation,
         existingImageId: backendImageId,
         file: rotation % 360 === 0 ? selectedFileRef.current || undefined : undefined,
@@ -302,7 +301,7 @@ export function UploadWorkspace({
       if (ocrResult.status === 'failed') {
         const failMsg =
           ocrResult.errorMessage ||
-          'Experimental Gemini Vision recognition failed. Review details below.';
+          'Gemini image recognition failed. Review the error details below.';
         setErrorMessage(failMsg);
         onNotify(failMsg, 'error');
         return;
@@ -326,7 +325,7 @@ export function UploadWorkspace({
           translation: null,
         });
         const statusMsg =
-          'Image uploaded and preprocessed with OpenCV. Select Experimental Gemini Vision or enter Kannada text below to translate.';
+          'Gemini recognition is not configured. Configure the backend API key, or enter transcribed Kannada text below to translate.';
         onNotify(statusMsg, 'info');
         return;
       }
@@ -350,7 +349,7 @@ export function UploadWorkspace({
       });
 
       const statusMsg = rawOcr.trim()
-        ? 'Experimental Gemini Vision transcription completed. Original OCR and editable correction are kept separate below.'
+        ? 'Gemini image recognition completed. The original inscription and editable correction are kept separate below.'
         : 'Image processed cleanly. No clear Kannada inscription characters were detected.';
       onNotify(statusMsg, rawOcr.trim() ? 'success' : 'info');
     } catch (err: unknown) {
@@ -668,35 +667,17 @@ export function UploadWorkspace({
               </div>
 
               <div className="space-y-2">
-                <label
-                  htmlFor="ocr-provider-select"
-                  className="block text-xs font-bold uppercase tracking-wider text-[#713B36]"
-                >
-                  {language === 'kn' ? 'OCR ಗುರುತಿಸುವಿಕೆ ವಿಧಾನ' : 'OCR Recognition Provider'}
-                </label>
-                <select
-                  id="ocr-provider-select"
-                  value={ocrProvider}
-                  onChange={(e) =>
-                    setOcrProvider(e.target.value as 'gemini_experimental' | 'custom')
-                  }
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-[#C49A45]/50 bg-[#F8F3E8] text-[#292821] focus:outline-none focus:ring-2 focus:ring-[#C49A45]"
-                >
-                  <option value="gemini_experimental">
-                    Experimental Gemini Vision Recognition
-                  </option>
-                  <option value="custom">
-                    Custom Ancient Kannada OCR (Weights)
-                  </option>
-                </select>
+                <p className="block text-xs font-bold uppercase tracking-wider text-[#713B36]">
+                  {language === 'kn' ? 'ಚಿತ್ರ ಗುರುತಿಸುವಿಕೆ ಎಂಜಿನ್' : 'Recognition Engine'}
+                </p>
+                <div className="flex items-center gap-2 rounded-lg border border-[#C49A45]/50 bg-[#F8F3E8] px-3.5 py-2.5 text-sm font-semibold text-[#292821]">
+                  <ScanSearch className="h-4 w-4 shrink-0 text-[#496B50]" />
+                  <span>Gemini image recognition</span>
+                </div>
                 <p className="text-[11px] text-[#594638] leading-snug">
-                  {ocrProvider === 'gemini_experimental'
-                    ? language === 'kn'
-                      ? 'ದೃಶ್ಯ AI ಆಧಾರಿತ ಪ್ರಾಯೋಗಿಕ ಲಿಪಿ ಓದುವಿಕೆ (ಪೂರ್ಣ ಪರಿಶೀಲನೆ ಅಗತ್ಯ).'
-                      : 'Experimental vision reading while specialized epigraphic weights are in training.'
-                    : language === 'kn'
-                    ? 'ಕಸ್ಟಮ್ ತರಬೇತಿ ಪಡೆದ ಶಾಸನ OCR ಮಾದರಿ ತೂಕಗಳನ್ನು ಬಳಸುತ್ತದೆ.'
-                    : 'Uses configured custom Ancient Kannada OCR weights when installed.'}
+                  {language === 'kn'
+                    ? 'ಮೂಲ ಶಾಸನದ ಚಿತ್ರದಿಂದ ಕಾಣುವ ಅಕ್ಷರಗಳನ್ನು ಓದುತ್ತದೆ; ಅಸ್ಪಷ್ಟ ಅಕ್ಷರಗಳನ್ನು ಗುರುತಿಸುತ್ತದೆ.'
+                    : 'Reads visible characters directly from the inscription image and marks uncertain glyphs.'}
                 </p>
               </div>
 

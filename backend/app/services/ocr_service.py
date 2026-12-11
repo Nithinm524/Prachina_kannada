@@ -11,7 +11,6 @@ from app.config import Settings
 from app.models.inscription import UploadedImage
 from app.models.recognition import RecognitionJob
 from app.providers.base_ocr import BaseOcrProvider
-from app.providers.custom_ocr import CustomKannadaOcrProvider
 from app.providers.gemini_vision_ocr import GeminiVisionOcrProvider
 from app.schemas.inscription import PreprocessRequest
 from app.schemas.recognition import (
@@ -31,7 +30,7 @@ from app.utils.text_processing import normalize_kannada_text, split_inscription_
 
 
 class OcrService:
-    """Modular OCR orchestration service supporting custom weights and experimental Gemini Vision."""
+    """Runs image recognition through the configured Gemini provider."""
 
     def __init__(
         self,
@@ -46,25 +45,13 @@ class OcrService:
         if self._explicit_provider is not None:
             return self._explicit_provider
 
-        choice = (provider_override or self.settings.ocr_provider or "gemini_experimental").strip().lower()
-        if choice in {"custom", "custom_ancient_kannada_ocr"}:
-            return CustomKannadaOcrProvider(self.settings)
-        if choice in {
-            "gemini_experimental",
-            "gemini_experimental_vision",
-            "gemini_vision",
-            "gemini",
-        }:
-            return GeminiVisionOcrProvider(self.settings)
-        if choice == "auto":
-            custom_provider = CustomKannadaOcrProvider(self.settings)
-            if custom_provider.is_configured():
-                return custom_provider
+        choice = (provider_override or "gemini").strip().lower()
+        if choice == "gemini":
             return GeminiVisionOcrProvider(self.settings)
 
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported OCR provider '{choice}'. Expected 'gemini_experimental', 'custom', or 'auto'.",
+            detail=f"Unsupported OCR provider '{choice}'. Expected 'gemini'.",
         )
 
     @staticmethod
@@ -82,9 +69,8 @@ class OcrService:
             job_id=job.id,
             image_id=job.image_id,
             status=job.status,
-            provider_name=job.provider_name,
+            provider_name="gemini",
             model_name=job.model_name,
-            is_experimental=job.is_experimental,
             is_inscription_detected=job.is_inscription_detected,
             image_source_type=job.image_source_type or "unknown",
             image_source_warnings=job.image_source_warnings or [],
@@ -126,13 +112,12 @@ class OcrService:
             status="queued" if payload.async_mode else "processing",
             provider_name=provider.provider_name,
             model_name=None,
-            is_experimental=provider.provider_name == "gemini_experimental_vision",
             script_period_estimate=payload.period_hint or "Undetermined",
             processing_metadata={
                 "preferred_variant": payload.preferred_variant,
                 "run_preprocessing": payload.run_preprocessing,
                 "period_hint": payload.period_hint,
-                "requested_ocr_provider": payload.ocr_provider or self.settings.ocr_provider,
+                "requested_ocr_provider": payload.ocr_provider or "gemini",
             },
         )
         db.add(job)
@@ -157,14 +142,12 @@ class OcrService:
         job.updated_at = datetime.now(timezone.utc)
         db.commit()
 
-        # Run OpenCV stone-inscription preprocessing pipeline for visual inspection & custom OCR
+        # Generate display and analysis variants while sending the original image by default.
         if payload.run_preprocessing or not image.processed_variants:
             self.image_processor.preprocess_image(db, image, PreprocessRequest())
             db.refresh(image)
 
-        requested_provider = payload.ocr_provider or (job.processing_metadata or {}).get(
-            "requested_ocr_provider"
-        )
+        requested_provider = payload.ocr_provider or "gemini"
         provider = self.get_provider(requested_provider)
 
         orig_path: Path = get_upload_file_path(self.settings, image.file_identifier)
@@ -182,29 +165,14 @@ class OcrService:
                     orig_mat, image.original_filename
                 )
 
-        # Preserve the original uploaded image for Gemini Vision recognition (only allow explicit rotation/crop)
+        # Preserve the uploaded image for Gemini recognition unless rotation or crop was requested.
         if payload.preferred_variant and payload.preferred_variant != "original":
-            if payload.preferred_variant in variants and (
-                provider.provider_name != "gemini_experimental_vision"
-                or payload.preferred_variant in {"rotated", "cropped"}
-            ):
+            if payload.preferred_variant in variants:
                 candidate = get_processed_file_path(self.settings, variants[payload.preferred_variant])
                 if candidate.exists():
                     target_path = candidate
                     target_mime = "image/png"
                     selected_variant_name = payload.preferred_variant
-        elif provider.provider_name != "gemini_experimental_vision" and "stone_enhanced" in variants:
-            candidate = get_processed_file_path(self.settings, variants["stone_enhanced"])
-            if candidate.exists():
-                target_path = candidate
-                target_mime = "image/png"
-                selected_variant_name = "stone_enhanced"
-        elif provider.provider_name != "gemini_experimental_vision" and "contrast_enhanced" in variants:
-            candidate = get_processed_file_path(self.settings, variants["contrast_enhanced"])
-            if candidate.exists():
-                target_path = candidate
-                target_mime = "image/png"
-                selected_variant_name = "contrast_enhanced"
 
         result = provider.recognize(
             image_path=target_path,
@@ -228,11 +196,10 @@ class OcrService:
         job.status = result.status
         job.provider_name = result.provider_name
         job.model_name = result.model_name
-        job.is_experimental = result.is_experimental
         job.is_inscription_detected = result.is_inscription_detected
         job.image_source_type = source_type
         job.image_source_warnings = warnings
-        job.extracted_text = normalize_kannada_text(result.extracted_text)
+        job.extracted_text = result.extracted_text
         job.recognized_lines = result.recognized_lines
         job.line_entries = result.line_entries or [
             {

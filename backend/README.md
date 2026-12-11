@@ -1,6 +1,6 @@
 # Prachina Kannada (ಪ್ರಾಚೀನ ಕನ್ನಡ) — Backend API
 
-FastAPI backend for **Prachina Kannada**, providing secure stone/manuscript image upload, OpenCV inscription preprocessing, modular Ancient Kannada OCR orchestration, Gemini-powered Modern Kannada translation and scholarly interpretation, historical epigraphy & glossary APIs, workspace history persistence, and UTF-8 exports.
+FastAPI backend for **Prachina Kannada**, providing secure inscription-image upload, OpenCV image preprocessing, Gemini image recognition of Ancient Kannada inscriptions, separate Gemini-powered Modern Kannada translation, historical epigraphy and glossary APIs, workspace history persistence, and UTF-8 exports.
 
 ---
 
@@ -9,10 +9,9 @@ FastAPI backend for **Prachina Kannada**, providing secure stone/manuscript imag
 - **Framework**: Python 3.11+ & FastAPI (`/api/v1`)
 - **Database**: SQLite via SQLAlchemy 2.x (designed with portable column types for seamless PostgreSQL migration)
 - **Image Processing**: OpenCV (`opencv-python-headless`) + Pillow + NumPy
-- **AI Integration**: Official `google-genai` SDK (`GEMINI_API_KEY` + `GEMINI_MODEL` configured purely via environment variables)
-- **OCR Architecture**: Modular provider interface (`app/providers/base_ocr.py`)
-  - `custom` (`CustomKannadaOcrProvider`): Ready for custom-trained ONNX/PyTorch epigraphic OCR checkpoints. **Never fabricates OCR text or numeric confidence scores**—returns explicit `model_not_configured` status until trained weights are configured.
-  - `gemini_experimental` (`GeminiClientProvider`): Optional experimental visual reading when explicitly enabled via `OCR_PROVIDER=gemini_experimental` and clearly labeled experimental in every response.
+- **AI Integration**: Official `google-genai` SDK; `GEMINI_API_KEY` is read only by the backend.
+- **Image recognition**: A single `gemini` provider sends the uploaded image itself to Gemini using the configured image-capable model. It preserves the original script and line breaks, marks uncertain/damaged characters, and does not invent unreadable text.
+- **Translation**: A separate Gemini request creates Modern Kannada and, when requested, English translation/explanation. The original transcription remains separate and unchanged.
 
 ---
 
@@ -24,7 +23,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Edit .env with your GEMINI_API_KEY and GEMINI_MODEL (optional for non-AI routes)
+# Set GEMINI_API_KEY in this backend-only .env file. Never put it in frontend variables.
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
@@ -55,25 +54,11 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 | `MAX_UPLOAD_SIZE_MB` | Maximum allowed inscription image size in MB | `15` |
 | `UPLOAD_RETENTION_HOURS` | Automatic retention lifetime for uploaded files | `72` |
 | `RATE_LIMIT_PER_MINUTE` | Sliding-window rate limit per client IP | `60` |
-| `OCR_PROVIDER` | `custom` or `gemini_experimental` | `custom` |
-| `CUSTOM_OCR_MODEL_PATH` | Filesystem path to trained Ancient Kannada OCR weights | `""` |
-| `CUSTOM_OCR_FRAMEWORK` | Inference runtime (`onnx`, etc.) | `onnx` |
 | `GEMINI_API_KEY` | Server-side Gemini API key (never exposed to frontend) | `""` |
-| `GEMINI_MODEL` | Gemini model ID from env (never hardcoded) | `""` |
-
----
-
-## Connecting Custom Ancient Kannada OCR Weights
-
-1. Place your trained model file (e.g., `halegannada_crnn.onnx`) in a secure directory on the server.
-2. Implement your model's tensor preprocessing/decoding inside `app/providers/custom_ocr.py` (`CustomKannadaOcrProvider.recognize`).
-3. Set in `backend/.env`:
-   ```env
-   OCR_PROVIDER=custom
-   CUSTOM_OCR_MODEL_PATH=/path/to/halegannada_crnn.onnx
-   CUSTOM_OCR_FRAMEWORK=onnx
-   ```
-4. Restart `uvicorn` and verify `"custom_ocr_model_configured": true` at `GET /api/v1/health`.
+| `GEMINI_MODEL` | Supported Gemini model ID | `gemini-2.5-flash` |
+| `GEMINI_MAX_RETRIES` | Bounded retry attempts for transient API errors | `2` |
+| `GEMINI_RETRY_BASE_DELAY_SECONDS` | Base delay for transient retries | `0.5` |
+| `GEMINI_RETRY_MAX_DELAY_SECONDS` | Maximum transient retry delay | `2.5` |
 
 ---
 

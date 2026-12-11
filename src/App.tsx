@@ -115,9 +115,8 @@ export default function App() {
                 jobId: item.recognition_job_id || undefined,
                 imageId,
                 status: (rec.status as SavedDocument['recognition']['status']) || 'completed',
-                providerName: String(rec.provider_name || ''),
+                providerName: 'gemini',
                 modelName: rec.model_name ? String(rec.model_name) : null,
-                isExperimental: Boolean(rec.is_experimental),
                 isInscriptionDetected: Boolean(rec.is_inscription_detected),
                 imageSourceType:
                   (rec.image_source_type as SavedDocument['recognition']['imageSourceType']) || 'unknown',
@@ -150,8 +149,8 @@ export default function App() {
                     sentenceExplanations: [],
                     wordByWord: [],
                     uncertainInterpretations: (tr.uncertainty_notes as string[]) || [],
-                    providerName: String(tr.provider_name || ''),
-                    isExperimentalAi: Boolean(tr.is_experimental_ai),
+                    providerName: 'gemini',
+                    disclaimer: (tr.ai_interpretation as { disclaimer?: string } | undefined)?.disclaimer,
                   }
                 : null,
               isSavedTranslation: true,

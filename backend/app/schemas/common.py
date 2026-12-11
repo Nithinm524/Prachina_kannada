@@ -17,14 +17,10 @@ class HealthResponse(BaseModel):
     version: str
     database_connected: bool
     ocr_provider: str
-    available_ocr_providers: List[str] = ["gemini_experimental", "custom"]
-    custom_ocr_model_configured: bool
+    available_ocr_providers: List[str] = ["gemini"]
     gemini_configured: bool
     gemini_model_configured: bool
     gemini_model: Optional[str] = None
-    gemini_fallback_model: Optional[str] = None
-    gemini_secondary_fallback_model: Optional[str] = None
-    confirmed_vision_models: Optional[List[str]] = None
     timestamp: datetime
 
 

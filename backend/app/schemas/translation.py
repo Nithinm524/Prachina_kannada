@@ -41,7 +41,6 @@ class TranslationResponse(BaseModel):
     uncertainty_notes: List[str] = Field(default_factory=list)
     ai_interpretation: Optional[Dict[str, Any]] = None
     provider_name: str
-    is_experimental_ai: bool = True
     created_at: datetime
 
 

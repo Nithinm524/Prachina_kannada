@@ -53,7 +53,7 @@ def create_app() -> FastAPI:
         version=settings.api_version,
         description=(
             "Backend API for Prachina Kannada (ಪ್ರಾಚೀನ ಕನ್ನಡ) — Ancient Kannada inscription "
-            "preprocessing, modular epigraphic OCR orchestration, Gemini-powered modern Kannada "
+            "preprocessing, Gemini image recognition, separate modern Kannada translation, "
             "interpretation, and historical epigraphy archive."
         ),
         docs_url="/docs",

@@ -157,7 +157,7 @@ export function DocumentChatWorkspace({
                   {document.fileName}
                 </p>
                 <p className="text-xs text-[#594638] mt-1">
-                  Provider: {document.recognition.providerName || 'Gemini Vision'}
+                  Provider: {document.recognition.providerName || 'Gemini'}
                 </p>
               </div>
             </div>

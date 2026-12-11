@@ -1,6 +1,5 @@
 import logging
-from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from google import genai
 from google.genai import types
@@ -10,12 +9,10 @@ from app.prompts.ancient_kannada import (
     TRANSLATION_SYSTEM_PROMPT,
     build_translation_prompt,
 )
-from app.providers.base_ocr import BaseOcrProvider, OcrProviderResult
-from app.providers.gemini_vision_ocr import (
-    GeminiVisionOcrProvider,
-    execute_with_fallback,
+from app.providers.gemini_utils import (
+    execute_with_retries,
     extract_json_object,
-    format_actual_provider_error,
+    format_gemini_error,
 )
 
 logger = logging.getLogger(__name__)
@@ -29,17 +26,11 @@ class GeminiExecutionError(RuntimeError):
     """Raised when Gemini API invocation or response parsing fails."""
 
 
-class GeminiClientProvider(BaseOcrProvider):
-    """Configurable Google Gemini provider for Ancient Kannada scholarly translation and experimental OCR delegation."""
-
-    provider_name = "gemini_experimental_vision"
+class GeminiClientProvider:
+    """Google Gemini client for separate Ancient Kannada translation."""
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self._vision_ocr = GeminiVisionOcrProvider(settings)
-
-    def is_configured(self) -> bool:
-        return bool(self.settings.gemini_api_key.strip() and self.settings.gemini_model.strip())
 
     def _build_client(self) -> genai.Client:
         if not self.settings.gemini_api_key.strip():
@@ -52,12 +43,8 @@ class GeminiClientProvider(BaseOcrProvider):
             )
         return genai.Client(
             api_key=self.settings.gemini_api_key.strip(),
-            http_options={"headers": {"User-Agent": "aistudio-build"}},
+            http_options=types.HttpOptions(timeout=60_000),
         )
-
-    def _list_models(self) -> List[Any]:
-        client = self._build_client()
-        return list(client.models.list())
 
     def _call_translation_model(self, prompt: str, model_name: str) -> str:
         client = self._build_client()
@@ -89,55 +76,28 @@ class GeminiClientProvider(BaseOcrProvider):
         )
 
         try:
-            raw_output, used_model, _ = execute_with_fallback(
-                primary_model=primary_model,
-                fallback_candidates=[
-                    self.settings.gemini_fallback_model,
-                    self.settings.gemini_secondary_fallback_model,
-                ],
-                invoke_fn=lambda m: self._call_translation_model(prompt=prompt, model_name=m),
-                list_models_fn=self._list_models,
-                max_retries=self.settings.gemini_max_retries,
+            raw_output = execute_with_retries(
+                lambda: self._call_translation_model(prompt=prompt, model_name=primary_model),
+                attempts=self.settings.gemini_max_retries,
                 base_delay=self.settings.gemini_retry_base_delay_seconds,
                 max_delay=self.settings.gemini_retry_max_delay_seconds,
                 operation="Gemini Translation",
-                require_image_input=False,
-                cooldown_seconds=self.settings.gemini_model_cooldown_seconds,
+                model_name=primary_model,
             )
             payload = extract_json_object(raw_output)
-            payload["_model_name"] = used_model
+            payload["_model_name"] = primary_model
             return payload
         except GeminiNotConfiguredError:
             raise
         except Exception as exc:
             failed_model = str(getattr(exc, "_failed_model", None) or primary_model)
-            attempted = getattr(exc, "_attempted_models", [failed_model])
-            skipped = getattr(exc, "_skipped_fallbacks", [])
-            extra_parts = []
-            if attempted:
-                extra_parts.append(f"attempted: {', '.join(attempted)}")
-            if skipped:
-                extra_parts.append(f"skipped unconfirmed fallbacks: {', '.join(skipped)}")
-            extra_context = "; ".join(extra_parts)
-            logger.error("Gemini translation failed on model '%s': %s", failed_model, extra_context or str(exc))
+            logger.error(
+                "Gemini translation failed on model '%s' (HTTP %s).",
+                failed_model,
+                getattr(exc, "code", None),
+            )
             raise GeminiExecutionError(
-                format_actual_provider_error(
-                    exc=exc,
-                    model_name=failed_model,
-                    operation="Gemini Translation",
-                    api_key=self.settings.gemini_api_key.strip(),
-                    extra_context=extra_context,
+                format_gemini_error(
+                    exc, failed_model, self.settings.gemini_api_key.strip(), "Gemini Translation"
                 )
             ) from exc
-
-    def recognize(
-        self,
-        image_path: Path,
-        mime_type: str,
-        period_hint: Optional[str] = None,
-    ) -> OcrProviderResult:
-        return self._vision_ocr.recognize(
-            image_path=image_path,
-            mime_type=mime_type,
-            period_hint=period_hint,
-        )

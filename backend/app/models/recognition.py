@@ -18,7 +18,6 @@ class RecognitionJob(Base):
     status: Mapped[str] = mapped_column(String(40), index=True)
     provider_name: Mapped[str] = mapped_column(String(64))
     model_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
-    is_experimental: Mapped[bool] = mapped_column(Boolean, default=False)
     is_inscription_detected: Mapped[bool] = mapped_column(Boolean, default=False)
     image_source_type: Mapped[str] = mapped_column(String(64), default="unknown")
     image_source_warnings: Mapped[list] = mapped_column(JSON, default=list)
